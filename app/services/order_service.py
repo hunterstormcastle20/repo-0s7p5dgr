@@ -10,6 +10,7 @@ logger = logging.getLogger(__name__)
 
 # Simulated database
 _orders_db: dict[int, dict[str, Any]] = {}
+_next_order_id = 1
 
 VALID_ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled"]
 
@@ -17,6 +18,8 @@ VALID_ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancell
 @service_operation(logger)
 def create_order(user_id: int, product_id: int, quantity: int, unit_price: float) -> dict[str, Any]:
     """Create a new order."""
+    global _next_order_id
+
     if err := validate_positive_id(user_id, "user ID"):
         return error_response("VALIDATION_ERROR", err)
 
@@ -29,7 +32,8 @@ def create_order(user_id: int, product_id: int, quantity: int, unit_price: float
     if err := validate_positive_number(unit_price, "Price"):
         return error_response("VALIDATION_ERROR", err)
 
-    order_id = len(_orders_db) + 1
+    order_id = _next_order_id
+    _next_order_id += 1
     total_price = round(quantity * unit_price, 2)
     order = Order(
         id=order_id,

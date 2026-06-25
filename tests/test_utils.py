@@ -126,4 +126,4 @@ class TestServiceHelpers:
         result = failing_func()
         assert result["success"] is False
         assert result["error"]["code"] == "INTERNAL_ERROR"
-        assert "something went wrong" in result["error"]["message"]
+        assert result["error"]["message"] == "An unexpected error occurred"
