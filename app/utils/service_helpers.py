@@ -36,7 +36,7 @@ def service_operation(logger: logging.Logger) -> Callable:
             except Exception as e:
                 elapsed = time.time() - start_time
                 logger.error(f"{func.__name__} raised after {elapsed:.3f}s: {e}")
-                return error_response("INTERNAL_ERROR", str(e))
+                return error_response("INTERNAL_ERROR", "An unexpected error occurred")
 
         return wrapper
 

@@ -1,5 +1,8 @@
 """Tests for refactored service modules."""
 
+import app.services.order_service as order_mod
+import app.services.product_service as product_mod
+import app.services.user_service as user_mod
 from app.services.order_service import (
     _orders_db,
     create_order,
@@ -29,6 +32,7 @@ from app.services.user_service import (
 class TestUserService:
     def setup_method(self):
         _users_db.clear()
+        user_mod._next_user_id = 1
 
     def test_create_user_success(self):
         result = create_user("Alice", "alice@example.com")
@@ -92,6 +96,7 @@ class TestUserService:
 class TestProductService:
     def setup_method(self):
         _products_db.clear()
+        product_mod._next_product_id = 1
 
     def test_create_product_success(self):
         result = create_product("Widget", 9.99, "gadgets")
@@ -141,6 +146,7 @@ class TestProductService:
 class TestOrderService:
     def setup_method(self):
         _orders_db.clear()
+        order_mod._next_order_id = 1
 
     def test_create_order_success(self):
         result = create_order(1, 1, 2, 9.99)

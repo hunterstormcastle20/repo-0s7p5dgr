@@ -15,23 +15,36 @@ logger = logging.getLogger(__name__)
 
 # Simulated database
 _users_db: dict[int, dict[str, Any]] = {}
+_next_user_id = 1
+
+VALID_ROLES = ["user", "admin", "moderator"]
 
 
 @service_operation(logger)
 def create_user(name: str, email: str, role: str = "user") -> dict[str, Any]:
     """Create a new user."""
+    global _next_user_id
+
     if err := validate_required_string(name, "Name"):
         return error_response("VALIDATION_ERROR", err)
 
     if not validate_email(email):
         return error_response("VALIDATION_ERROR", "Invalid email format")
 
+    if role not in VALID_ROLES:
+        return error_response(
+            "VALIDATION_ERROR",
+            f"Role must be one of: {', '.join(VALID_ROLES)}",
+        )
+
+    normalized_email = email.lower()
     for user_data in _users_db.values():
-        if user_data["email"] == email:
+        if user_data["email"] == normalized_email:
             return error_response("DUPLICATE_ERROR", "Email already exists")
 
-    user_id = len(_users_db) + 1
-    user = User(id=user_id, name=name.strip(), email=email.lower(), role=role)
+    user_id = _next_user_id
+    _next_user_id += 1
+    user = User(id=user_id, name=name.strip(), email=normalized_email, role=role)
     _users_db[user_id] = user.model_dump()
     return success_response(user.model_dump())
 

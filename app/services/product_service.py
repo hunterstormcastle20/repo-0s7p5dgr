@@ -15,11 +15,14 @@ logger = logging.getLogger(__name__)
 
 # Simulated database
 _products_db: dict[int, dict[str, Any]] = {}
+_next_product_id = 1
 
 
 @service_operation(logger)
 def create_product(name: str, price: float, category: str) -> dict[str, Any]:
     """Create a new product."""
+    global _next_product_id
+
     if err := validate_required_string(name, "Name"):
         return error_response("VALIDATION_ERROR", err)
 
@@ -33,7 +36,8 @@ def create_product(name: str, price: float, category: str) -> dict[str, Any]:
         if product_data["name"].lower() == name.strip().lower():
             return error_response("DUPLICATE_ERROR", "Product name already exists")
 
-    product_id = len(_products_db) + 1
+    product_id = _next_product_id
+    _next_product_id += 1
     product = Product(
         id=product_id, name=name.strip(), price=round(price, 2), category=category.strip()
     )
